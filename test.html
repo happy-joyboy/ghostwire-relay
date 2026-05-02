@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GhostWire Relay Test</title>
+    <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+</head>
+<body style="background: #111; color: #0f0; font-family: monospace; padding: 20px;">
+    <h2>GhostWire Terminal</h2>
+    <div id="messages" style="border: 1px solid #333; height: 200px; padding: 10px; margin-bottom: 10px; overflow-y: auto;"></div>
+    <input type="text" id="msgInput" placeholder="Type a message..." style="width: 80%; padding: 5px; background: #222; color: #0f0; border: 1px solid #0f0;">
+    <button onclick="sendMessage()" style="padding: 5px 15px; background: #0f0; color: #000; border: none; cursor: pointer;">Send</button>
+
+    <script>
+        // Connect to your local relay server
+        const socket = io('http://localhost:3001');
+
+        socket.on('connect', () => {
+            logMessage('System', `Connected to Relay with ID: ${socket.id}`);
+        });
+
+        // Listen for incoming messages from the broadcast
+        socket.on('receive_message', (data) => {
+            logMessage('Peer', data);
+        });
+
+        function sendMessage() {
+            const input = document.getElementById('msgInput');
+            const message = input.value;
+            if (message) {
+                // Send to the relay server
+                socket.emit('send_message', message);
+                logMessage('You', message);
+                input.value = '';
+            }
+        }
+
+        function logMessage(sender, text) {
+            const box = document.getElementById('messages');
+            box.innerHTML += `<div><strong>${sender}:</strong> ${text}</div>`;
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>
